@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 3 — Reconhecimento Inicial e Mensuração</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+.badge{display:inline-block;background:#eaf2ff;color:#0d47a1;font-weight:700;padding:7px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.question{font-size:20px;line-height:1.45;font-weight:700;margin-bottom:18px}
+.option{width:100%;display:block;text-align:left;padding:14px 15px;margin:10px 0;border:2px solid #d7ddea;border-radius:14px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9}
+.option.correct{background:#e8f7ec;border-color:#21a447;color:#126b2a;font-weight:700}
+.option.wrong{background:#fdecec;border-color:#d93025;color:#9b1c14;font-weight:700}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#f7f9fc;border-left:5px solid #1976d2;font-size:16px;line-height:1.5}
+.feedback.show{display:block}
+.controls{display:flex;gap:10px;margin-top:18px}
+button.nav{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+#prev{background:#e8edf5;color:#24334f}
+#next{background:#0d47a1;color:white}
+.progress{height:10px;background:#dfe6f0;border-radius:999px;overflow:hidden;margin:15px 0}
+.progress > div{height:100%;background:#1976d2;width:10%;transition:.2s}
+.score{font-weight:700;text-align:center;margin-top:8px}
+.final{display:none;text-align:center}
+.final.show{display:block}
+.final h2{font-size:26px}
+.restart{background:#0d47a1;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#61708b;padding:15px}
+@media (max-width:520px){
+ header h1{font-size:21px}
+ .question{font-size:18px}
+ .option{font-size:15px;padding:13px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quiz 3 — Reconhecimento Inicial e Mensuração</h1>
+<p>CPC 06 (R2) • Ativo de direito de uso e passivo • Nível CFC/FGV</p>
+</header>
+<div class="wrap">
+<div class="progress"><div id="bar"></div></div>
+<div id="quizCard" class="card">
+<div class="badge" id="counter">Questão 1 de 10</div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="controls">
+<button class="nav" id="prev" onclick="prevQ()">← Anterior</button>
+<button class="nav" id="next" onclick="nextQ()">Próxima →</button>
+</div>
+<div class="score" id="score">Acertos: 0</div>
+</div>
+
+<div id="final" class="card final">
+<h2>Resultado</h2>
+<p id="finalText" style="font-size:18px;line-height:1.5"></p>
+<button class="restart" onclick="restart()">Refazer Quiz</button>
+</div>
+<div class="footer">Curso de Contabilidade Professor Moreira • CPC 06 (R2)</div>
+</div>
+
+<script>
+const questions=[{"q": "Na data de início do arrendamento, o arrendatário deve reconhecer:", "opts": ["Somente despesa de aluguel.", "Somente passivo.", "Ativo de direito de uso e passivo de arrendamento.", "Somente ativo imobilizado próprio.", "Receita e despesa simultaneamente."], "ans": 2, "exp": "Esse é o ponto central do reconhecimento inicial no modelo do arrendatário."}, {"q": "O valor do passivo de arrendamento está relacionado, essencialmente, aos pagamentos do arrendamento:", "opts": ["A valor futuro, sem qualquer ajuste.", "A valor presente.", "Pelo valor justo do ativo, obrigatoriamente.", "Pelo custo histórico do arrendador.", "Pelo valor residual do ativo."], "ans": 1, "exp": "A aula enfatiza que os pagamentos do arrendamento são considerados a valor presente no reconhecimento inicial."}, {"q": "O custo do ativo de direito de uso pode incluir:", "opts": ["Apenas o valor nominal das parcelas.", "Valor inicial do passivo, custos diretos e estimativas de certos gastos futuros relacionados ao ativo.", "Somente o valor justo do ativo.", "Apenas despesas administrativas gerais.", "Somente impostos recuperáveis."], "ans": 1, "exp": "A aula menciona o valor do passivo, custos diretos e estimativas relacionadas a desmontagem, remoção e restauração como componentes do custo."}, {"q": "Custos diretos relacionados à obtenção e colocação do ativo em condição de uso:", "opts": ["Jamais integram o custo do direito de uso.", "Podem integrar o custo do ativo de direito de uso.", "São sempre reconhecidos como receita.", "São registrados como passivo financeiro independente.", "São tratados como dividendos."], "ans": 1, "exp": "O conteúdo da aula inclui custos diretos no custo inicial do direito de uso."}, {"q": "Estimativas de gastos futuros com desmontagem, remoção ou restauração, quando pertinentes ao contrato, são consideradas:", "opts": ["Pelo valor presente.", "Pelo valor nominal sem desconto.", "Pelo valor justo do ativo arrendado.", "Somente quando efetivamente pagas.", "Como receita antecipada."], "ans": 0, "exp": "A aula destaca que esses valores devem ser considerados a valor presente."}, {"q": "Uma empresa terá pagamentos totais de R$ 60.000, cujo valor presente é R$ 50.000. Desconsiderando outros componentes, o passivo inicial do arrendamento será de:", "opts": ["R$ 10.000", "R$ 50.000", "R$ 60.000", "R$ 110.000", "R$ 0"], "ans": 1, "exp": "No reconhecimento inicial, a obrigação é mensurada com base no valor presente dos pagamentos do arrendamento."}, {"q": "Considere: valor presente dos pagamentos = R$ 80.000; custos diretos iniciais = R$ 4.000; estimativa a valor presente de restauração = R$ 6.000. Desconsiderando outros itens, o custo inicial do direito de uso será:", "opts": ["R$ 80.000", "R$ 84.000", "R$ 86.000", "R$ 90.000", "R$ 96.000"], "ans": 3, "exp": "Custo do direito de uso = 80.000 + 4.000 + 6.000 = R$ 90.000."}, {"q": "Se uma despesa direta de R$ 2.000 já foi paga à vista e integra o custo do direito de uso, o lançamento inicial envolverá, além do ativo:", "opts": ["Crédito em caixa pelo valor pago.", "Débito em caixa.", "Crédito em receita.", "Débito em dividendos.", "Crédito em capital social."], "ans": 0, "exp": "Como o custo direto já foi pago, ele aumenta o custo do ativo e reduz o caixa."}, {"q": "A diferença entre o total nominal das parcelas e o valor presente está associada, em essência, a:", "opts": ["Depreciação acumulada.", "Encargos financeiros a serem apropriados ao longo do tempo.", "Receita de equivalência patrimonial.", "Ajuste de avaliação patrimonial.", "Perda em estoque."], "ans": 1, "exp": "A aula explica que os encargos financeiros não devem ser reconhecidos integralmente de uma só vez; são apropriados ao longo do contrato."}, {"q": "Ao reconhecer juros do arrendamento, o regime de competência implica:", "opts": ["Reconhecer todos os juros no início.", "Apropriar a despesa financeira ao longo do prazo do contrato.", "Registrar juros somente no encerramento.", "Eliminar o passivo.", "Transformar juros em imobilizado próprio."], "ans": 1, "exp": "Os encargos financeiros são reconhecidos ao longo do tempo, conforme o regime de competência."}];
+let current=0, score=0;
+let answered=Array(questions.length).fill(false);
+let selected=Array(questions.length).fill(null);
+
+function render(){
+ document.getElementById('final').classList.remove('show');
+ document.getElementById('quizCard').style.display='block';
+ const q=questions[current];
+ document.getElementById('counter').textContent=`Questão ${current+1} de ${questions.length}`;
+ document.getElementById('qtext').textContent=q.q;
+ document.getElementById('bar').style.width=`${((current+1)/questions.length)*100}%`;
+ const opts=document.getElementById('options'); opts.innerHTML='';
+ q.opts.forEach((o,i)=>{
+   const b=document.createElement('button');
+   b.className='option';
+   b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${o}`;
+   b.onclick=()=>answer(i);
+   if(answered[current]){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('correct');
+      if(i===selected[current] && i!==q.ans) b.classList.add('wrong');
+   }
+   opts.appendChild(b);
+ });
+ const fb=document.getElementById('feedback');
+ if(answered[current]){
+   const ok=selected[current]===q.ans;
+   fb.innerHTML=`<strong>${ok?'✅ Resposta correta!':'❌ Resposta incorreta.'}</strong><br><br>${q.exp}<br><br><strong>Gabarito: ${String.fromCharCode(65+q.ans)}</strong>`;
+   fb.classList.add('show');
+ } else {
+   fb.classList.remove('show'); fb.innerHTML='';
+ }
+ document.getElementById('score').textContent=`Acertos: ${score}`;
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('prev').style.opacity=current===0?'.5':'1';
+ document.getElementById('next').textContent=current===questions.length-1?'Ver resultado →':'Próxima →';
+}
+
+function answer(i){
+ if(answered[current]) return;
+ selected[current]=i; answered[current]=true;
+ if(i===questions[current].ans) score++;
+ render();
+}
+
+function nextQ(){
+ if(current<questions.length-1){current++;render();}
+ else showFinal();
+}
+function prevQ(){if(current>0){current--;render();}}
+function showFinal(){
+ document.getElementById('quizCard').style.display='none';
+ const f=document.getElementById('final'); f.classList.add('show');
+ let pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?'Excelente domínio do conteúdo.':pct>=70?'Bom desempenho. Revise as pegadinhas.':pct>=50?'Você está no caminho. Reforce os pontos errados.':'Recomendo revisar a teoria antes de refazer.';
+ document.getElementById('finalText').innerHTML=`Você acertou <strong>${score} de ${questions.length}</strong> questões (${pct}%).<br><br>${msg}`;
+ document.getElementById('bar').style.width='100%';
+}
+function restart(){
+ current=0;score=0;answered=Array(questions.length).fill(false);selected=Array(questions.length).fill(null);render();
+}
+render();
+</script>
+</body></html>

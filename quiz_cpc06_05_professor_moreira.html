@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 5 — CPC 06 Integrado • Treinamento CFC/FGV</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+.badge{display:inline-block;background:#eaf2ff;color:#0d47a1;font-weight:700;padding:7px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.question{font-size:20px;line-height:1.45;font-weight:700;margin-bottom:18px}
+.option{width:100%;display:block;text-align:left;padding:14px 15px;margin:10px 0;border:2px solid #d7ddea;border-radius:14px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9}
+.option.correct{background:#e8f7ec;border-color:#21a447;color:#126b2a;font-weight:700}
+.option.wrong{background:#fdecec;border-color:#d93025;color:#9b1c14;font-weight:700}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#f7f9fc;border-left:5px solid #1976d2;font-size:16px;line-height:1.5}
+.feedback.show{display:block}
+.controls{display:flex;gap:10px;margin-top:18px}
+button.nav{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+#prev{background:#e8edf5;color:#24334f}
+#next{background:#0d47a1;color:white}
+.progress{height:10px;background:#dfe6f0;border-radius:999px;overflow:hidden;margin:15px 0}
+.progress > div{height:100%;background:#1976d2;width:10%;transition:.2s}
+.score{font-weight:700;text-align:center;margin-top:8px}
+.final{display:none;text-align:center}
+.final.show{display:block}
+.final h2{font-size:26px}
+.restart{background:#0d47a1;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#61708b;padding:15px}
+@media (max-width:520px){
+ header h1{font-size:21px}
+ .question{font-size:18px}
+ .option{font-size:15px;padding:13px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quiz 5 — CPC 06 Integrado • Treinamento CFC/FGV</h1>
+<p>CPC 06 (R2) • Questões integradas e pegadinhas</p>
+</header>
+<div class="wrap">
+<div class="progress"><div id="bar"></div></div>
+<div id="quizCard" class="card">
+<div class="badge" id="counter">Questão 1 de 10</div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="controls">
+<button class="nav" id="prev" onclick="prevQ()">← Anterior</button>
+<button class="nav" id="next" onclick="nextQ()">Próxima →</button>
+</div>
+<div class="score" id="score">Acertos: 0</div>
+</div>
+
+<div id="final" class="card final">
+<h2>Resultado</h2>
+<p id="finalText" style="font-size:18px;line-height:1.5"></p>
+<button class="restart" onclick="restart()">Refazer Quiz</button>
+</div>
+<div class="footer">Curso de Contabilidade Professor Moreira • CPC 06 (R2)</div>
+</div>
+
+<script>
+const questions=[{"q": "Uma entidade firma contrato de 8 meses para usar equipamento, sem opção de compra. O ativo não é de baixo valor. À luz da aula, a entidade:", "opts": ["É obrigada a reconhecer ativo e passivo.", "Pode aplicar a exceção de curto prazo, caso adote essa opção para a classe de ativos.", "Deve registrar somente o passivo.", "Deve registrar o ativo como estoque.", "Não pode reconhecer qualquer despesa."], "ans": 1, "exp": "O prazo é inferior a 12 meses e não há opção de compra. Assim, a exceção de curto prazo pode ser aplicada facultativamente."}, {"q": "Uma empresa arrenda uma máquina usada de baixo preço de mercado. Para verificar se a exceção de baixo valor é aplicável, deve considerar:", "opts": ["Somente o preço pago pelo ativo usado.", "O valor do ativo quando novo.", "A receita anual da empresa.", "O patrimônio líquido do arrendador.", "O valor residual garantido."], "ans": 1, "exp": "A aula ressalta que a análise do baixo valor considera o valor do ativo quando novo, mesmo que o item arrendado seja usado."}, {"q": "Uma empresa tem contrato de 5 anos, com possibilidade de prorrogação por mais 3 anos. Se estiver razoavelmente certa de exercer a prorrogação, o prazo do arrendamento considerado será:", "opts": ["3 anos", "5 anos", "8 anos", "10 anos", "Somente o primeiro ano"], "ans": 2, "exp": "O prazo do arrendamento inclui o período não cancelável e períodos de prorrogação quando o arrendatário estiver razoavelmente certo de exercer a opção."}, {"q": "Um contrato tem prazo nominal de 10 anos, mas pode ser rescindido após 5. Se o arrendatário estiver razoavelmente certo de rescindir no quinto ano, o prazo considerado será:", "opts": ["5 anos", "8 anos", "10 anos", "15 anos", "Não é possível estimar"], "ans": 0, "exp": "O material explica que o prazo deve refletir a melhor estimativa, considerando as opções de rescisão e prorrogação."}, {"q": "Considere um arrendamento com valor presente dos pagamentos de R$ 200.000, custos diretos de R$ 5.000 e estimativa a valor presente de restauração de R$ 15.000. O custo inicial do direito de uso será:", "opts": ["R$ 200.000", "R$ 205.000", "R$ 215.000", "R$ 220.000", "R$ 225.000"], "ans": 3, "exp": "200.000 + 5.000 + 15.000 = R$ 220.000."}, {"q": "No caso anterior, desconsiderando outros componentes e supondo que os custos diretos já tenham sido pagos, o passivo de arrendamento relacionado aos pagamentos do contrato é inicialmente:", "opts": ["R$ 5.000", "R$ 15.000", "R$ 200.000", "R$ 205.000", "R$ 220.000"], "ans": 2, "exp": "O passivo de arrendamento corresponde, essencialmente, ao valor presente dos pagamentos do arrendamento. Os custos diretos integram o custo do ativo, não o passivo principal."}, {"q": "Um direito de uso de R$ 96.000 será depreciado em 48 meses. O passivo inicial é R$ 80.000, com juros de 1% no primeiro mês. Desconsiderando outros efeitos, a soma de depreciação e despesa financeira do primeiro mês será:", "opts": ["R$ 2.000", "R$ 2.800", "R$ 3.000", "R$ 3.800", "R$ 4.800"], "ans": 1, "exp": "Depreciação: 96.000 ÷ 48 = 2.000. Juros: 80.000 × 1% = 800. Total = R$ 2.800."}, {"q": "Para o arrendador, a classificação continua distinguindo:", "opts": ["Arrendamento financeiro e operacional.", "Ativo circulante e não circulante.", "Curto prazo e longo prazo apenas.", "Compra e venda.", "Ativo financeiro e estoque."], "ans": 0, "exp": "A aula destaca que, para o arrendador, permanece a distinção entre arrendamento financeiro e operacional."}, {"q": "Para o arrendador, o arrendamento é financeiro quando:", "opts": ["Não transfere substancialmente riscos e benefícios.", "Transfere substancialmente os riscos e benefícios inerentes à propriedade do ativo subjacente.", "Possui prazo inferior a 12 meses.", "O ativo é de baixo valor.", "Existe somente pagamento variável."], "ans": 1, "exp": "Esse é o critério apresentado na aula para a classificação do arrendador como arrendamento financeiro."}, {"q": "Assinale a alternativa INCORRETA sobre o modelo do arrendatário:", "opts": ["Em regra, reconhece ativo de direito de uso e passivo de arrendamento.", "Pode haver exceção para curto prazo.", "Pode haver exceção para ativo de baixo valor.", "A propriedade jurídica do ativo é requisito indispensável para reconhecer o direito de uso.", "A mensuração subsequente pode gerar depreciação e despesa financeira."], "ans": 3, "exp": "A propriedade jurídica não é requisito indispensável. O ativo reconhecido é o direito de uso decorrente do contrato."}];
+let current=0, score=0;
+let answered=Array(questions.length).fill(false);
+let selected=Array(questions.length).fill(null);
+
+function render(){
+ document.getElementById('final').classList.remove('show');
+ document.getElementById('quizCard').style.display='block';
+ const q=questions[current];
+ document.getElementById('counter').textContent=`Questão ${current+1} de ${questions.length}`;
+ document.getElementById('qtext').textContent=q.q;
+ document.getElementById('bar').style.width=`${((current+1)/questions.length)*100}%`;
+ const opts=document.getElementById('options'); opts.innerHTML='';
+ q.opts.forEach((o,i)=>{
+   const b=document.createElement('button');
+   b.className='option';
+   b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${o}`;
+   b.onclick=()=>answer(i);
+   if(answered[current]){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('correct');
+      if(i===selected[current] && i!==q.ans) b.classList.add('wrong');
+   }
+   opts.appendChild(b);
+ });
+ const fb=document.getElementById('feedback');
+ if(answered[current]){
+   const ok=selected[current]===q.ans;
+   fb.innerHTML=`<strong>${ok?'✅ Resposta correta!':'❌ Resposta incorreta.'}</strong><br><br>${q.exp}<br><br><strong>Gabarito: ${String.fromCharCode(65+q.ans)}</strong>`;
+   fb.classList.add('show');
+ } else {
+   fb.classList.remove('show'); fb.innerHTML='';
+ }
+ document.getElementById('score').textContent=`Acertos: ${score}`;
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('prev').style.opacity=current===0?'.5':'1';
+ document.getElementById('next').textContent=current===questions.length-1?'Ver resultado →':'Próxima →';
+}
+
+function answer(i){
+ if(answered[current]) return;
+ selected[current]=i; answered[current]=true;
+ if(i===questions[current].ans) score++;
+ render();
+}
+
+function nextQ(){
+ if(current<questions.length-1){current++;render();}
+ else showFinal();
+}
+function prevQ(){if(current>0){current--;render();}}
+function showFinal(){
+ document.getElementById('quizCard').style.display='none';
+ const f=document.getElementById('final'); f.classList.add('show');
+ let pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?'Excelente domínio do conteúdo.':pct>=70?'Bom desempenho. Revise as pegadinhas.':pct>=50?'Você está no caminho. Reforce os pontos errados.':'Recomendo revisar a teoria antes de refazer.';
+ document.getElementById('finalText').innerHTML=`Você acertou <strong>${score} de ${questions.length}</strong> questões (${pct}%).<br><br>${msg}`;
+ document.getElementById('bar').style.width='100%';
+}
+function restart(){
+ current=0;score=0;answered=Array(questions.length).fill(false);selected=Array(questions.length).fill(null);render();
+}
+render();
+</script>
+</body></html>

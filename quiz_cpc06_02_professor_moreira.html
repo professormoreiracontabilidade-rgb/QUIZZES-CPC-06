@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 2 — Exceções, Curto Prazo e Baixo Valor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+.badge{display:inline-block;background:#eaf2ff;color:#0d47a1;font-weight:700;padding:7px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.question{font-size:20px;line-height:1.45;font-weight:700;margin-bottom:18px}
+.option{width:100%;display:block;text-align:left;padding:14px 15px;margin:10px 0;border:2px solid #d7ddea;border-radius:14px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9}
+.option.correct{background:#e8f7ec;border-color:#21a447;color:#126b2a;font-weight:700}
+.option.wrong{background:#fdecec;border-color:#d93025;color:#9b1c14;font-weight:700}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#f7f9fc;border-left:5px solid #1976d2;font-size:16px;line-height:1.5}
+.feedback.show{display:block}
+.controls{display:flex;gap:10px;margin-top:18px}
+button.nav{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+#prev{background:#e8edf5;color:#24334f}
+#next{background:#0d47a1;color:white}
+.progress{height:10px;background:#dfe6f0;border-radius:999px;overflow:hidden;margin:15px 0}
+.progress > div{height:100%;background:#1976d2;width:10%;transition:.2s}
+.score{font-weight:700;text-align:center;margin-top:8px}
+.final{display:none;text-align:center}
+.final.show{display:block}
+.final h2{font-size:26px}
+.restart{background:#0d47a1;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#61708b;padding:15px}
+@media (max-width:520px){
+ header h1{font-size:21px}
+ .question{font-size:18px}
+ .option{font-size:15px;padding:13px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quiz 2 — Exceções, Curto Prazo e Baixo Valor</h1>
+<p>CPC 06 (R2) • Isenções de reconhecimento • Nível CFC/FGV</p>
+</header>
+<div class="wrap">
+<div class="progress"><div id="bar"></div></div>
+<div id="quizCard" class="card">
+<div class="badge" id="counter">Questão 1 de 10</div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="controls">
+<button class="nav" id="prev" onclick="prevQ()">← Anterior</button>
+<button class="nav" id="next" onclick="nextQ()">Próxima →</button>
+</div>
+<div class="score" id="score">Acertos: 0</div>
+</div>
+
+<div id="final" class="card final">
+<h2>Resultado</h2>
+<p id="finalText" style="font-size:18px;line-height:1.5"></p>
+<button class="restart" onclick="restart()">Refazer Quiz</button>
+</div>
+<div class="footer">Curso de Contabilidade Professor Moreira • CPC 06 (R2)</div>
+</div>
+
+<script>
+const questions=[{"q": "O CPC 06 admite, facultativamente, tratamento simplificado para:", "opts": ["Todo arrendamento operacional.", "Arrendamentos de curto prazo e de ativos de baixo valor.", "Somente contratos com opção de compra.", "Somente contratos de imóveis.", "Arrendamentos com prazo superior a cinco anos."], "ans": 1, "exp": "A aula apresenta como exceções facultativas os arrendamentos de curto prazo e os arrendamentos de ativos de baixo valor."}, {"q": "Segundo o conteúdo da aula, o arrendamento de curto prazo é aquele com prazo de:", "opts": ["Até 6 meses, mesmo com opção de compra.", "Até 12 meses e sem opção de compra.", "Até 18 meses, sem opção de compra.", "Até 24 meses.", "Qualquer prazo, desde que o valor seja pequeno."], "ans": 1, "exp": "O material enfatiza o limite de até 12 meses e a ausência de opção de compra para a exceção de curto prazo."}, {"q": "Uma empresa arrenda um veículo por 10 meses, sem opção de compra. Com base na exceção estudada, o reconhecimento como ativo de direito de uso é:", "opts": ["Obrigatório em qualquer hipótese.", "Vedado.", "Facultativamente dispensável, conforme a opção permitida pelo CPC 06.", "Substituído por estoque.", "Dependente apenas do valor residual."], "ans": 2, "exp": "Prazo de 10 meses e ausência de opção de compra enquadram o contrato na exceção de curto prazo apresentada na aula."}, {"q": "Um veículo é arrendado por 6 meses, mas há opção de compra. Segundo o raciocínio apresentado na aula:", "opts": ["Pode ser tratado automaticamente como curto prazo.", "A existência da opção de compra impede o enquadramento na exceção de curto prazo.", "Deve ser classificado como estoque.", "Deve ser lançado diretamente como despesa sem análise.", "O prazo contratual deixa de ter importância."], "ans": 1, "exp": "A aula enfatiza que a exceção de curto prazo não se aplica quando existe opção de compra."}, {"q": "Na avaliação de um ativo de baixo valor, o material orienta considerar:", "opts": ["Apenas o valor contábil líquido do ativo usado.", "O valor do ativo quando novo.", "O valor do contrato total com juros.", "O valor residual ao final do contrato.", "Somente o preço de revenda."], "ans": 1, "exp": "Mesmo que o ativo arrendado seja usado, a avaliação de baixo valor deve considerar o valor do ativo quando novo."}, {"q": "Um computador simples, de baixo valor, é objeto de arrendamento. Para o arrendatário, a exceção permite:", "opts": ["Obrigatoriamente reconhecer imobilizado próprio.", "Reconhecer os pagamentos como despesa, se optar pela isenção aplicável.", "Reconhecer receita financeira.", "Eliminar qualquer divulgação.", "Registrar o bem como estoque."], "ans": 1, "exp": "Quando aplicada a exceção de ativo de baixo valor, o arrendatário pode reconhecer os pagamentos como despesa em vez de reconhecer ativo de direito de uso e passivo."}, {"q": "De acordo com a aula, a escolha relacionada ao arrendamento de curto prazo é feita:", "opts": ["Contrato a contrato, obrigatoriamente.", "Por classe de ativos.", "Somente por segmento operacional.", "Por filial.", "Somente pela administração tributária."], "ans": 1, "exp": "O conteúdo distingue as duas exceções: curto prazo é opção por classe de ativos; baixo valor é escolha contrato a contrato."}, {"q": "De acordo com a aula, a escolha relacionada ao arrendamento de ativo de baixo valor é feita:", "opts": ["Por classe inteira de ativos, obrigatoriamente.", "Para cada contrato de arrendamento.", "Somente por exercício social.", "Por grupo econômico.", "Pela vida útil econômica do ativo."], "ans": 1, "exp": "Para ativos de baixo valor, a aula destaca uma escolha individualizada, contrato a contrato."}, {"q": "Se a entidade optar por não aplicar a isenção de curto prazo a um contrato elegível, ela:", "opts": ["Fica impedida de reconhecer ativo e passivo.", "Pode reconhecer ativo de direito de uso e passivo de arrendamento.", "Deve registrar estoque.", "Deve reconhecer receita diferida.", "Deve reclassificar o contrato como compra e venda."], "ans": 1, "exp": "A isenção é facultativa. Portanto, mesmo quando o contrato é elegível, a entidade pode aplicar o modelo geral de reconhecimento."}, {"q": "Qual alternativa contém uma pegadinha típica?", "opts": ["Todo contrato inferior a 12 meses é automaticamente curto prazo, mesmo com opção de compra.", "Um ativo de baixo valor pode ser objeto de isenção.", "A isenção de curto prazo é facultativa.", "O valor do ativo novo é relevante na análise de baixo valor.", "O arrendatário pode reconhecer ativo e passivo."], "ans": 0, "exp": "A existência de opção de compra impede o enquadramento na exceção de curto prazo conforme o conteúdo trabalhado."}];
+let current=0, score=0;
+let answered=Array(questions.length).fill(false);
+let selected=Array(questions.length).fill(null);
+
+function render(){
+ document.getElementById('final').classList.remove('show');
+ document.getElementById('quizCard').style.display='block';
+ const q=questions[current];
+ document.getElementById('counter').textContent=`Questão ${current+1} de ${questions.length}`;
+ document.getElementById('qtext').textContent=q.q;
+ document.getElementById('bar').style.width=`${((current+1)/questions.length)*100}%`;
+ const opts=document.getElementById('options'); opts.innerHTML='';
+ q.opts.forEach((o,i)=>{
+   const b=document.createElement('button');
+   b.className='option';
+   b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${o}`;
+   b.onclick=()=>answer(i);
+   if(answered[current]){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('correct');
+      if(i===selected[current] && i!==q.ans) b.classList.add('wrong');
+   }
+   opts.appendChild(b);
+ });
+ const fb=document.getElementById('feedback');
+ if(answered[current]){
+   const ok=selected[current]===q.ans;
+   fb.innerHTML=`<strong>${ok?'✅ Resposta correta!':'❌ Resposta incorreta.'}</strong><br><br>${q.exp}<br><br><strong>Gabarito: ${String.fromCharCode(65+q.ans)}</strong>`;
+   fb.classList.add('show');
+ } else {
+   fb.classList.remove('show'); fb.innerHTML='';
+ }
+ document.getElementById('score').textContent=`Acertos: ${score}`;
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('prev').style.opacity=current===0?'.5':'1';
+ document.getElementById('next').textContent=current===questions.length-1?'Ver resultado →':'Próxima →';
+}
+
+function answer(i){
+ if(answered[current]) return;
+ selected[current]=i; answered[current]=true;
+ if(i===questions[current].ans) score++;
+ render();
+}
+
+function nextQ(){
+ if(current<questions.length-1){current++;render();}
+ else showFinal();
+}
+function prevQ(){if(current>0){current--;render();}}
+function showFinal(){
+ document.getElementById('quizCard').style.display='none';
+ const f=document.getElementById('final'); f.classList.add('show');
+ let pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?'Excelente domínio do conteúdo.':pct>=70?'Bom desempenho. Revise as pegadinhas.':pct>=50?'Você está no caminho. Reforce os pontos errados.':'Recomendo revisar a teoria antes de refazer.';
+ document.getElementById('finalText').innerHTML=`Você acertou <strong>${score} de ${questions.length}</strong> questões (${pct}%).<br><br>${msg}`;
+ document.getElementById('bar').style.width='100%';
+}
+function restart(){
+ current=0;score=0;answered=Array(questions.length).fill(false);selected=Array(questions.length).fill(null);render();
+}
+render();
+</script>
+</body></html>

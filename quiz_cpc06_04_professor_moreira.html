@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 4 — Mensuração Subsequente, Depreciação e Juros</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+.badge{display:inline-block;background:#eaf2ff;color:#0d47a1;font-weight:700;padding:7px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.question{font-size:20px;line-height:1.45;font-weight:700;margin-bottom:18px}
+.option{width:100%;display:block;text-align:left;padding:14px 15px;margin:10px 0;border:2px solid #d7ddea;border-radius:14px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9}
+.option.correct{background:#e8f7ec;border-color:#21a447;color:#126b2a;font-weight:700}
+.option.wrong{background:#fdecec;border-color:#d93025;color:#9b1c14;font-weight:700}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#f7f9fc;border-left:5px solid #1976d2;font-size:16px;line-height:1.5}
+.feedback.show{display:block}
+.controls{display:flex;gap:10px;margin-top:18px}
+button.nav{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+#prev{background:#e8edf5;color:#24334f}
+#next{background:#0d47a1;color:white}
+.progress{height:10px;background:#dfe6f0;border-radius:999px;overflow:hidden;margin:15px 0}
+.progress > div{height:100%;background:#1976d2;width:10%;transition:.2s}
+.score{font-weight:700;text-align:center;margin-top:8px}
+.final{display:none;text-align:center}
+.final.show{display:block}
+.final h2{font-size:26px}
+.restart{background:#0d47a1;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#61708b;padding:15px}
+@media (max-width:520px){
+ header h1{font-size:21px}
+ .question{font-size:18px}
+ .option{font-size:15px;padding:13px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quiz 4 — Mensuração Subsequente, Depreciação e Juros</h1>
+<p>CPC 06 (R2) • Resultado e evolução do contrato • Nível CFC/FGV</p>
+</header>
+<div class="wrap">
+<div class="progress"><div id="bar"></div></div>
+<div id="quizCard" class="card">
+<div class="badge" id="counter">Questão 1 de 10</div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="controls">
+<button class="nav" id="prev" onclick="prevQ()">← Anterior</button>
+<button class="nav" id="next" onclick="nextQ()">Próxima →</button>
+</div>
+<div class="score" id="score">Acertos: 0</div>
+</div>
+
+<div id="final" class="card final">
+<h2>Resultado</h2>
+<p id="finalText" style="font-size:18px;line-height:1.5"></p>
+<button class="restart" onclick="restart()">Refazer Quiz</button>
+</div>
+<div class="footer">Curso de Contabilidade Professor Moreira • CPC 06 (R2)</div>
+</div>
+
+<script>
+const questions=[{"q": "Após o reconhecimento inicial, os dois efeitos de resultado mais associados ao arrendamento do arrendatário são:", "opts": ["Receita de aluguel e ganho cambial.", "Despesa de depreciação e despesa financeira.", "Custo das mercadorias vendidas e receita financeira.", "Dividendos e juros sobre capital próprio.", "Amortização de ágio e equivalência patrimonial."], "ans": 1, "exp": "A aula destaca justamente depreciação do direito de uso e despesa financeira sobre o passivo."}, {"q": "A despesa financeira do primeiro período é calculada, em essência, aplicando-se a taxa de juros sobre:", "opts": ["O valor residual do ativo.", "A base do passivo de arrendamento.", "O patrimônio líquido.", "A receita bruta.", "O valor justo do ativo do arrendador."], "ans": 1, "exp": "A lógica apresentada é aplicar a taxa de juros ao saldo da obrigação mensurada a valor presente."}, {"q": "Um passivo de arrendamento possui saldo de R$ 100.000 e taxa de juros de 1% ao mês. Desconsiderando pagamentos no início do mês, a despesa financeira do primeiro mês será:", "opts": ["R$ 100", "R$ 500", "R$ 1.000", "R$ 10.000", "R$ 101.000"], "ans": 2, "exp": "Juros = 100.000 × 1% = R$ 1.000."}, {"q": "Um direito de uso de R$ 48.000 será depreciado linearmente em 24 meses, sem valor residual. A depreciação mensal será:", "opts": ["R$ 1.000", "R$ 1.500", "R$ 2.000", "R$ 2.400", "R$ 4.000"], "ans": 2, "exp": "48.000 ÷ 24 = R$ 2.000 por mês."}, {"q": "Se o arrendatário tiver certeza de que adquirirá o ativo ao final, a aula indica que a depreciação deve considerar:", "opts": ["Sempre o prazo do contrato.", "A vida útil do ativo.", "A metade do prazo contratual.", "Somente o período até a opção de compra.", "O prazo fiscal."], "ans": 1, "exp": "O material ensina: se o ativo será adquirido, usa-se a vida útil para a depreciação."}, {"q": "Se o arrendatário não adquirir o ativo ao final, a aula orienta, para fins de depreciação, usar:", "opts": ["Sempre a vida útil.", "Sempre o prazo do contrato.", "O menor entre a vida útil e o prazo do contrato.", "O maior entre a vida útil e o prazo do contrato.", "Somente o prazo fiscal."], "ans": 2, "exp": "Segundo o material, se não houver aquisição ao final, utiliza-se o menor entre a vida útil e o prazo do contrato."}, {"q": "Um direito de uso tem valor depreciável de R$ 120.000. O prazo do contrato é 4 anos e a vida útil do ativo é 6 anos. Não haverá aquisição ao final. A depreciação anual, conforme a regra apresentada na aula, será:", "opts": ["R$ 20.000", "R$ 24.000", "R$ 30.000", "R$ 40.000", "R$ 60.000"], "ans": 2, "exp": "Sem aquisição ao final, usa-se o menor prazo: 4 anos. Logo, 120.000 ÷ 4 = R$ 30.000."}, {"q": "Um direito de uso tem valor depreciável de R$ 140.000 e vida útil de 7 anos. A entidade exercerá a opção de compra ao final. A depreciação anual será:", "opts": ["R$ 10.000", "R$ 14.000", "R$ 20.000", "R$ 28.000", "R$ 35.000"], "ans": 2, "exp": "Havendo aquisição ao final, a aula orienta usar a vida útil: 140.000 ÷ 7 = R$ 20.000."}, {"q": "Além da depreciação, o ativo de direito de uso pode estar sujeito, conforme a aula, a:", "opts": ["Teste de recuperabilidade.", "Equivalência patrimonial obrigatória.", "Conversão cambial em qualquer situação.", "Distribuição de dividendos.", "Atualização monetária integral."], "ans": 0, "exp": "O conteúdo menciona que o ativo também pode sofrer perda por recuperabilidade."}, {"q": "Qual alternativa melhor descreve o efeito do modelo atual no resultado do arrendatário?", "opts": ["Substituição completa de qualquer despesa por uma única conta de aluguel.", "Reconhecimento, em regra, de depreciação do direito de uso e juros do passivo.", "Reconhecimento apenas de juros.", "Reconhecimento apenas de depreciação.", "Ausência de efeito no resultado."], "ans": 1, "exp": "A estrutura típica passa a separar a despesa de depreciação do direito de uso da despesa financeira vinculada ao passivo."}];
+let current=0, score=0;
+let answered=Array(questions.length).fill(false);
+let selected=Array(questions.length).fill(null);
+
+function render(){
+ document.getElementById('final').classList.remove('show');
+ document.getElementById('quizCard').style.display='block';
+ const q=questions[current];
+ document.getElementById('counter').textContent=`Questão ${current+1} de ${questions.length}`;
+ document.getElementById('qtext').textContent=q.q;
+ document.getElementById('bar').style.width=`${((current+1)/questions.length)*100}%`;
+ const opts=document.getElementById('options'); opts.innerHTML='';
+ q.opts.forEach((o,i)=>{
+   const b=document.createElement('button');
+   b.className='option';
+   b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${o}`;
+   b.onclick=()=>answer(i);
+   if(answered[current]){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('correct');
+      if(i===selected[current] && i!==q.ans) b.classList.add('wrong');
+   }
+   opts.appendChild(b);
+ });
+ const fb=document.getElementById('feedback');
+ if(answered[current]){
+   const ok=selected[current]===q.ans;
+   fb.innerHTML=`<strong>${ok?'✅ Resposta correta!':'❌ Resposta incorreta.'}</strong><br><br>${q.exp}<br><br><strong>Gabarito: ${String.fromCharCode(65+q.ans)}</strong>`;
+   fb.classList.add('show');
+ } else {
+   fb.classList.remove('show'); fb.innerHTML='';
+ }
+ document.getElementById('score').textContent=`Acertos: ${score}`;
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('prev').style.opacity=current===0?'.5':'1';
+ document.getElementById('next').textContent=current===questions.length-1?'Ver resultado →':'Próxima →';
+}
+
+function answer(i){
+ if(answered[current]) return;
+ selected[current]=i; answered[current]=true;
+ if(i===questions[current].ans) score++;
+ render();
+}
+
+function nextQ(){
+ if(current<questions.length-1){current++;render();}
+ else showFinal();
+}
+function prevQ(){if(current>0){current--;render();}}
+function showFinal(){
+ document.getElementById('quizCard').style.display='none';
+ const f=document.getElementById('final'); f.classList.add('show');
+ let pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?'Excelente domínio do conteúdo.':pct>=70?'Bom desempenho. Revise as pegadinhas.':pct>=50?'Você está no caminho. Reforce os pontos errados.':'Recomendo revisar a teoria antes de refazer.';
+ document.getElementById('finalText').innerHTML=`Você acertou <strong>${score} de ${questions.length}</strong> questões (${pct}%).<br><br>${msg}`;
+ document.getElementById('bar').style.width='100%';
+}
+function restart(){
+ current=0;score=0;answered=Array(questions.length).fill(false);selected=Array(questions.length).fill(null);render();
+}
+render();
+</script>
+</body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 1 — Conceitos e Identificação do Arrendamento</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:white;padding:22px 16px;text-align:center}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08);margin-bottom:16px}
+.badge{display:inline-block;background:#eaf2ff;color:#0d47a1;font-weight:700;padding:7px 10px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.question{font-size:20px;line-height:1.45;font-weight:700;margin-bottom:18px}
+.option{width:100%;display:block;text-align:left;padding:14px 15px;margin:10px 0;border:2px solid #d7ddea;border-radius:14px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9}
+.option.correct{background:#e8f7ec;border-color:#21a447;color:#126b2a;font-weight:700}
+.option.wrong{background:#fdecec;border-color:#d93025;color:#9b1c14;font-weight:700}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;padding:16px;border-radius:14px;background:#f7f9fc;border-left:5px solid #1976d2;font-size:16px;line-height:1.5}
+.feedback.show{display:block}
+.controls{display:flex;gap:10px;margin-top:18px}
+button.nav{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+#prev{background:#e8edf5;color:#24334f}
+#next{background:#0d47a1;color:white}
+.progress{height:10px;background:#dfe6f0;border-radius:999px;overflow:hidden;margin:15px 0}
+.progress > div{height:100%;background:#1976d2;width:10%;transition:.2s}
+.score{font-weight:700;text-align:center;margin-top:8px}
+.final{display:none;text-align:center}
+.final.show{display:block}
+.final h2{font-size:26px}
+.restart{background:#0d47a1;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.footer{text-align:center;font-size:13px;color:#61708b;padding:15px}
+@media (max-width:520px){
+ header h1{font-size:21px}
+ .question{font-size:18px}
+ .option{font-size:15px;padding:13px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Quiz 1 — Conceitos e Identificação do Arrendamento</h1>
+<p>CPC 06 (R2) • Fundamentos • Nível CFC/FGV</p>
+</header>
+<div class="wrap">
+<div class="progress"><div id="bar"></div></div>
+<div id="quizCard" class="card">
+<div class="badge" id="counter">Questão 1 de 10</div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<div class="controls">
+<button class="nav" id="prev" onclick="prevQ()">← Anterior</button>
+<button class="nav" id="next" onclick="nextQ()">Próxima →</button>
+</div>
+<div class="score" id="score">Acertos: 0</div>
+</div>
+
+<div id="final" class="card final">
+<h2>Resultado</h2>
+<p id="finalText" style="font-size:18px;line-height:1.5"></p>
+<button class="restart" onclick="restart()">Refazer Quiz</button>
+</div>
+<div class="footer">Curso de Contabilidade Professor Moreira • CPC 06 (R2)</div>
+</div>
+
+<script>
+const questions=[{"q": "De acordo com o conceito trabalhado no CPC 06 (R2), um arrendamento é:", "opts": ["Um contrato que necessariamente transfere a propriedade jurídica do ativo ao usuário.", "Um contrato, ou parte de contrato, que transfere o direito de usar um ativo por um período de tempo em troca de contraprestação.", "Uma operação exclusivamente financeira destinada à compra futura de um ativo.", "Um contrato de prestação de serviços sem ativo identificado.", "Uma forma de financiamento que somente pode envolver veículos e imóveis."], "ans": 1, "exp": "O núcleo do conceito é o direito de uso de um ativo durante determinado período, mediante contraprestação. Não é necessário que a propriedade jurídica seja transferida ao arrendatário."}, {"q": "Para identificar um arrendamento, um dos pontos centrais é verificar se o cliente possui:", "opts": ["A propriedade formal do ativo desde o início do contrato.", "O direito de controlar o uso de um ativo identificado por determinado período.", "A obrigação de adquirir o ativo ao final do contrato.", "A exclusividade de compra do ativo.", "A garantia de valor residual do ativo."], "ans": 1, "exp": "A aula destaca que a identificação do arrendamento passa pelo direito de controlar o uso de um ativo identificado por um período de tempo, mediante contraprestação."}, {"q": "Na essência econômica do arrendamento, o arrendatário reconhece um ativo porque:", "opts": ["Passa necessariamente a ser o proprietário jurídico do bem.", "Detém um direito de uso que pode gerar benefícios econômicos.", "Todo contrato oneroso deve ser registrado como imobilizado.", "O arrendador transfere obrigatoriamente o título de propriedade.", "O bem sempre será comprado ao final."], "ans": 1, "exp": "O ativo reconhecido é o direito de uso. A lógica é a primazia da essência econômica: mesmo sem propriedade jurídica, existe um recurso controlado pelo arrendatário."}, {"q": "A revisão do CPC 06 buscou, entre outros objetivos, reduzir problemas relacionados à:", "opts": ["Comparabilidade das demonstrações contábeis.", "Apuração de tributos indiretos.", "Emissão de ações ordinárias.", "Determinação do capital autorizado.", "Avaliação de estoques pelo PEPS."], "ans": 0, "exp": "A aula explica que tratamentos distintos para situações economicamente semelhantes prejudicavam a comparabilidade entre empresas."}, {"q": "Para o arrendatário, o modelo atual do CPC 06 (R2) estabelece, como regra geral:", "opts": ["Reconhecimento apenas de despesa de aluguel.", "Reconhecimento de ativo de direito de uso e passivo de arrendamento.", "Reconhecimento somente de passivo.", "Reconhecimento somente de ativo.", "Reconhecimento apenas em notas explicativas."], "ans": 1, "exp": "Na data de início, o arrendatário reconhece simultaneamente o ativo de direito de uso e o passivo de arrendamento, salvo exceções de reconhecimento."}, {"q": "Assinale a alternativa que melhor traduz a mudança do modelo para o arrendatário:", "opts": ["O arrendamento operacional passou a ser proibido.", "A classificação financeiro × operacional continua determinando a contabilização no balanço do arrendatário.", "O arrendatário passou, em regra, a usar um modelo único de reconhecimento para seus arrendamentos.", "Todo arrendamento passou a ser reconhecido diretamente como despesa.", "O arrendatário passou a reconhecer apenas ativos de propriedade jurídica."], "ans": 2, "exp": "No modelo atual, para o arrendatário, a antiga distinção financeiro × operacional deixou de ser a base da contabilização. Em regra, reconhecem-se ativo de direito de uso e passivo."}, {"q": "Qual situação abaixo melhor representa um direito de uso abrangido pela lógica do CPC 06 apresentada na aula?", "opts": ["Uso de um ativo identificado por período determinado mediante pagamento.", "Compra à vista de mercadorias para revenda.", "Prestação de consultoria sem ativo identificado.", "Recebimento de dividendos de coligada.", "Integralização de capital em dinheiro."], "ans": 0, "exp": "O foco é o direito de controlar o uso de um ativo identificado por determinado período, mediante contraprestação."}, {"q": "A contraprestação, no contexto do arrendamento, representa:", "opts": ["A depreciação acumulada do ativo.", "O valor pago ou devido pelo direito de usar o ativo.", "A baixa do ativo pelo arrendador.", "O valor residual do bem.", "A diferença entre valor justo e valor contábil."], "ans": 1, "exp": "Contraprestação é o pagamento relacionado ao direito de uso do ativo durante o período do contrato."}, {"q": "Ao aplicar a primazia da essência sobre a forma ao arrendamento, a contabilidade busca:", "opts": ["Ignorar os termos econômicos do contrato.", "Registrar apenas a propriedade jurídica.", "Representar a substância econômica dos direitos e obrigações decorrentes do contrato.", "Substituir todas as normas por julgamento livre.", "Eliminar a necessidade de mensuração."], "ans": 2, "exp": "O arrendamento ilustra a ideia de que a substância econômica pode exigir reconhecimento contábil mesmo quando a propriedade jurídica do bem permanece com outra parte."}, {"q": "Em uma questão de prova, a frase “o arrendatário não é proprietário jurídico do ativo” implica, por si só, que:", "opts": ["O contrato jamais será arrendamento.", "O ativo de direito de uso não pode ser reconhecido.", "Ainda pode existir um ativo de direito de uso, se os critérios do CPC 06 forem atendidos.", "O contrato deve ser tratado como estoque.", "O pagamento deve ser reconhecido integralmente como despesa antecipada."], "ans": 2, "exp": "A propriedade jurídica não é condição para o reconhecimento do direito de uso. O ponto é a existência de um recurso controlado e de uma obrigação vinculada ao contrato."}];
+let current=0, score=0;
+let answered=Array(questions.length).fill(false);
+let selected=Array(questions.length).fill(null);
+
+function render(){
+ document.getElementById('final').classList.remove('show');
+ document.getElementById('quizCard').style.display='block';
+ const q=questions[current];
+ document.getElementById('counter').textContent=`Questão ${current+1} de ${questions.length}`;
+ document.getElementById('qtext').textContent=q.q;
+ document.getElementById('bar').style.width=`${((current+1)/questions.length)*100}%`;
+ const opts=document.getElementById('options'); opts.innerHTML='';
+ q.opts.forEach((o,i)=>{
+   const b=document.createElement('button');
+   b.className='option';
+   b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${o}`;
+   b.onclick=()=>answer(i);
+   if(answered[current]){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('correct');
+      if(i===selected[current] && i!==q.ans) b.classList.add('wrong');
+   }
+   opts.appendChild(b);
+ });
+ const fb=document.getElementById('feedback');
+ if(answered[current]){
+   const ok=selected[current]===q.ans;
+   fb.innerHTML=`<strong>${ok?'✅ Resposta correta!':'❌ Resposta incorreta.'}</strong><br><br>${q.exp}<br><br><strong>Gabarito: ${String.fromCharCode(65+q.ans)}</strong>`;
+   fb.classList.add('show');
+ } else {
+   fb.classList.remove('show'); fb.innerHTML='';
+ }
+ document.getElementById('score').textContent=`Acertos: ${score}`;
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('prev').style.opacity=current===0?'.5':'1';
+ document.getElementById('next').textContent=current===questions.length-1?'Ver resultado →':'Próxima →';
+}
+
+function answer(i){
+ if(answered[current]) return;
+ selected[current]=i; answered[current]=true;
+ if(i===questions[current].ans) score++;
+ render();
+}
+
+function nextQ(){
+ if(current<questions.length-1){current++;render();}
+ else showFinal();
+}
+function prevQ(){if(current>0){current--;render();}}
+function showFinal(){
+ document.getElementById('quizCard').style.display='none';
+ const f=document.getElementById('final'); f.classList.add('show');
+ let pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?'Excelente domínio do conteúdo.':pct>=70?'Bom desempenho. Revise as pegadinhas.':pct>=50?'Você está no caminho. Reforce os pontos errados.':'Recomendo revisar a teoria antes de refazer.';
+ document.getElementById('finalText').innerHTML=`Você acertou <strong>${score} de ${questions.length}</strong> questões (${pct}%).<br><br>${msg}`;
+ document.getElementById('bar').style.width='100%';
+}
+function restart(){
+ current=0;score=0;answered=Array(questions.length).fill(false);selected=Array(questions.length).fill(null);render();
+}
+render();
+</script>
+</body></html>
